@@ -1,0 +1,48 @@
+#Requires AutoHotkey v2.0
+
+slots := Map()
+
+; Alt + 1~9, 0 -> 선택한 텍스트/항목 복사 후 슬롯에 저장
+for i, key in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"] {
+    Hotkey "!" key, SaveSlot.Bind(key)
+    Hotkey "^" key, PasteSlot.Bind(key)
+}
+
+SaveSlot(key, *) {
+    global slots
+    oldClip := ClipboardAll()
+    A_Clipboard := ""
+
+    Send "^c"
+    if !ClipWait(0.8) {
+        A_Clipboard := oldClip
+        ToolTip("복사할 항목이 없습니다.")
+        SetTimer(() => ToolTip(), -1000)
+        return
+    }
+
+    slots[key] := ClipboardAll()
+    A_Clipboard := oldClip
+
+    ToolTip("슬롯 [" key "] 저장 완료")
+    SetTimer(() => ToolTip(), -900)
+}
+
+PasteSlot(key, *) {
+    global slots
+    if !slots.Has(key) {
+        ToolTip("슬롯 [" key "]이 비어 있습니다.")
+        SetTimer(() => ToolTip(), -900)
+        return
+    }
+
+    oldClip := ClipboardAll()
+    A_Clipboard := slots[key]
+
+    if ClipWait(0.5, 1) {
+        Send "^v"
+        Sleep 80
+    }
+
+    A_Clipboard := oldClip
+}
